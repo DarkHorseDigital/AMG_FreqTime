@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="АМГ-005">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon.png">
+  <link rel="icon" type="image/png" href="./icon.png">
+  <title>Калькулятор АМГ-005</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f2f4f7;
+      color: #1c2430;
+      line-height: 1.45;
+    }
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0 0 4px 0;
+      color: #0f172a;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: #64748b;
+      margin: 0;
+    }
+    h2 {
+      font-size: 16px;
+      margin: 0 0 12px 0;
+      color: #1e293b;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .field {
+      flex: 1;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 5px;
+    }
+    input[type="number"] {
+      width: 100%;
+      padding: 12px;
+      font-size: 18px;
+      font-weight: 600;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: #0f172a;
+      -moz-appearance: textfield;
+    }
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #2563eb;
+      background: #ffffff;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      background: #2563eb;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn:active {
+      background: #1d4ed8;
+    }
+    .result-box {
+      margin-top: 14px;
+      padding: 14px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+    }
+    .result-main {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1d4ed8;
+      margin: 2px 0 6px 0;
+    }
+    .result-sub {
+      font-size: 13px;
+      color: #334155;
+    }
+    .formula-note {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Калькулятор АМГ-005</h1>
+      <p class="subtitle">Расчёт частоты и времени цикла (диапазон 500–1400)</p>
+    </div>
+
+    <div class="card">
+      <h2>1. Узнать частоту по времени цикла</h2>
+      <div class="row">
+        <div class="field">
+          <label for="in-min">Минуты</label>
+          <input type="number" id="in-min" value="9" min="0" max="60" inputmode="numeric" oninput="calcFreq()" onchange="calcFreq()">
+        </div>
+        <div class="field">
+          <label for="in-sec">Секунды</label>
+          <input type="number" id="in-sec" value="40" min="0" max="59" inputmode="numeric" oninput="calcFreq()" onchange="calcFreq()">
+        </div>
+      </div>
+      <button type="button" class="btn" onclick="calcFreq()">Рассчитать частоту</button>
+      <div class="result-box">
+        <div class="result-sub">Выставляемая частота:</div>
+        <div class="result-main" id="res-freq-main">576 (шаг 5: 575)</div>
+        <div class="result-sub" id="res-freq-detail">Точно: 575.8 • При 575 ≈ 9:41, при 580 ≈ 9:36</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Узнать время цикла по частоте</h2>
+      <div class="row">
+        <div class="field">
+          <label for="in-freq">Частота аппарата</label>
+          <input type="number" id="in-freq" value="580" min="100" max="3000" inputmode="numeric" oninput="calcTime()" onchange="calcTime()">
+        </div>
+      </div>
+      <button type="button" class="btn" onclick="calcTime()">Рассчитать время</button>
+      <div class="result-box">
+        <div class="result-sub">Расчётное время цикла:</div>
+        <div class="result-main" id="res-time-main">9 мин 36 сек</div>
+        <div class="result-sub" id="res-time-detail">Всего: 575.7 сек (9:36)</div>
+      </div>
+      <div class="formula-note">Формула: T = 343 500 / f − 16.5</div>
+    </div>
+  </div>
+
+  <script>
+    var A = 343500;
+    var B = 16.5;
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) return "—";
+      var total = Math.round(sec);
+      var m = Math.floor(total / 60);
+      var s = total % 60;
+      return m + ":" + (s < 10 ? "0" + s : s);
+    }
+
+    function calcFreq() {
+      var m = parseFloat(document.getElementById("in-min").value);
+      var s = parseFloat(document.getElementById("in-sec").value);
+      if (isNaN(m)) m = 0;
+      if (isNaN(s)) s = 0;
+      var totalSec = m * 60 + s;
+      if (totalSec <= 0) {
+        document.getElementById("res-freq-main").textContent = "Введите время > 0";
+        document.getElementById("res-freq-detail").textContent = "";
+        return;
+      }
+      var exactF = A / (totalSec + B);
+      var roundF = Math.round(exactF);
+      var step5F = Math.round(exactF / 5) * 5;
+      var tAtRound = A / roundF - B;
+      var tAtStep5 = step5F > 0 ? (A / step5F - B) : 0;
+
+      document.getElementById("res-freq-main").textContent = roundF + " (шаг 5: " + step5F + ")";
+      document.getElementById("res-freq-detail").textContent =
+        "Точно: " + exactF.toFixed(1) + " • При " + roundF + " ≈ " + formatTime(tAtRound) +
+        ", при " + step5F + " ≈ " + formatTime(tAtStep5);
+    }
+
+    function calcTime() {
+      var f = parseFloat(document.getElementById("in-freq").value);
+      if (isNaN(f) || f <= 0) {
+        document.getElementById("res-time-main").textContent = "Введите частоту > 0";
+        document.getElementById("res-time-detail").textContent = "";
+        return;
+      }
+      var sec = A / f - B;
+      if (sec < 0) sec = 0;
+      var total = Math.round(sec);
+      var m = Math.floor(total / 60);
+      var s = total % 60;
+      document.getElementById("res-time-main").textContent = m + " мин " + s + " сек";
+      document.getElementById("res-time-detail").textContent = "Всего: " + sec.toFixed(1) + " сек (" + formatTime(sec) + ")";
+    }
+
+    calcFreq();
+    calcTime();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function() {
+        navigator.serviceWorker.register("./sw.js").catch(function(err) {
+          console.log("SW error:", err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
